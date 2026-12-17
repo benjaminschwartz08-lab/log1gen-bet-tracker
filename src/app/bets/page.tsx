@@ -155,18 +155,19 @@ export default function BetsPage() {
     });
   }, [bets, search, sportFilter, resultFilter, bookmakerFilter]);
 
-  const totalStake = filteredBets.reduce(
+  const settledBets = filteredBets.filter(
+    (bet) => bet.result === "Win" || bet.result === "Loss"
+  );
+
+  // ROI is based only on settled stake; Pending and Void bets are excluded.
+  const totalStake = settledBets.reduce(
     (total, bet) => total + bet.stake,
     0
   );
 
-  const totalProfit = filteredBets.reduce(
+  const totalProfit = settledBets.reduce(
     (total, bet) => total + calculateProfit(bet),
     0
-  );
-
-  const settledBets = filteredBets.filter(
-    (bet) => bet.result === "Win" || bet.result === "Loss"
   );
 
   const wins = settledBets.filter((bet) => bet.result === "Win").length;
