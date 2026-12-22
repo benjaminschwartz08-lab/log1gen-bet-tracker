@@ -8,7 +8,7 @@ This branch adds the first safe foundation for provider integrations. Existing d
 
 - `.env.example`: safe variable-name template; contains no credentials.
 - `supabase/config.toml`: Supabase CLI project configuration.
-- `supabase/migrations/20261223000100_edgebook_data_foundation.sql`: additive private-schema tables for provider sync logs and API usage accounting.
+- `supabase/migrations/20261223000100_edgebook_data_foundation.sql`: creates the existing app's `public.bets` table contract with user-scoped RLS on a fresh project, plus private provider sync logs and API usage accounting.
 - `src/lib/data/providers/types.ts`: shared provider contracts.
 - `src/lib/data/providers/odds-api.ts`: server-side client scaffold for The Odds API sports catalogue.
 
@@ -32,7 +32,7 @@ Copy `.env.example` to `.env.local` and fill in values locally. Never commit `.e
 
 ## Supabase SQL Editor location
 
-Supabase Dashboard → select the EdgeBook project → left sidebar → SQL Editor → New query. Paste the contents of the migration file and run it. The migration only creates an internal `private` schema and two metadata tables; it does not alter existing public bet tables.
+Supabase Dashboard → select the EdgeBook project → left sidebar → SQL Editor → New query. Paste the contents of the migration file and run it. The migration is designed for a fresh project: it creates `public.bets` if missing, enables RLS, and adds per-user policies, plus internal provider metadata tables. It does not drop or delete existing tables. If the previous Supabase project still exists and contains bet history, export that data before switching; a new project does not automatically restore old users or bets.
 
 ## Provider secrets
 
