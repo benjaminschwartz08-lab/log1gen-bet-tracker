@@ -5,6 +5,7 @@
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
 grant usage on schema private to service_role;
+grant select, insert, update, delete on all tables in schema private to service_role;
 
 create table if not exists private.provider_sync_runs (
   id uuid primary key default gen_random_uuid(),
