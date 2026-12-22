@@ -1,4 +1,48 @@
 -- EdgeBook Sprint 1 foundation.
+-- Restore the table contract used by the existing dashboard, tracker, and calendar.
+-- On a brand-new Supabase project this creates the table required by the current UI.
+-- If an old project still exists, export its bets before switching projects.
+create table if not exists public.bets (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  sport text not null,
+  event text not null,
+  market text not null,
+  bookmaker text not null default 'Ukendt',
+  odds numeric(12, 4) not null check (odds > 1),
+  stake numeric(12, 2) not null check (stake >= 0),
+  result text not null default 'Pending'
+    check (result in ('Pending', 'Win', 'Loss', 'Void')),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists bets_user_created_at_idx
+  on public.bets (user_id, created_at desc);
+
+alter table public.bets enable row level security;
+grant select, insert, update, delete on public.bets to authenticated;
+
+drop policy if exists "Users can read their own bets" on public.bets;
+create policy "Users can read their own bets"
+  on public.bets for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users can insert their own bets" on public.bets;
+create policy "Users can insert their own bets"
+  on public.bets for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users can update their own bets" on public.bets;
+create policy "Users can update their own bets"
+  on public.bets for update to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users can delete their own bets" on public.bets;
+create policy "Users can delete their own bets"
+  on public.bets for delete to authenticated
+  using ((select auth.uid()) = user_id);
+
 -- Additive only: does not modify or delete existing application tables.
 -- Provider credentials must live in Supabase Edge Function secrets, never in SQL rows.
 
