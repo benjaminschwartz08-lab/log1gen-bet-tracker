@@ -11,7 +11,7 @@ function getApiKey(): string {
 }
 
 async function request<T>(path: string): Promise<ProviderRequestResult<T>> {
-  const url = new URL(`${API_BASE_URL}/${path.replace(/^\\/+/, "")}`);
+  const url = new URL(`${API_BASE_URL}/${path}`);
   url.searchParams.set("apiKey", getApiKey());
 
   const response = await fetch(url, {
